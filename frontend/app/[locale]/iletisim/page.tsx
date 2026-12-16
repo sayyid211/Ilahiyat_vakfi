@@ -56,6 +56,9 @@ export default function ContactPage() {
                   <a href="tel:+905302412123" className="text-blue-50 hover:text-white transition-colors">
                     +90 530 241 21 23
                   </a>
+                  <a href="tel:+904242334623" className="text-blue-50 hover:text-white transition-colors">
+                    +90 424 233 46 23
+                  </a>
                 </li>
                 <li className="flex items-center space-x-4">
                   <User className="w-5 h-5 shrink-0 text-blue-200" />

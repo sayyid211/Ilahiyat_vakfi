@@ -15,34 +15,49 @@ import {
   X,
   Maximize2,
   GraduationCap,
+  Play,
+  Film,
 } from "lucide-react";
 
+// Utility function to check if a source is a video
+const isVideo = (src: string) => /\.(mp4|webm|ogg|mov)$/i.test(src);
+
 // Generates ["/gm1.jpeg", "/gm2.jpeg", ..., "/gm39.jpeg"]
-// Adjust the path or extension here if your files are named differently
 const ALL_IMAGES = Array.from({ length: 39 }, (_, i) => `/gm${i + 1}.jpeg`);
+
+// Add your video paths here when available (e.g. "/gm-video1.mp4")
+// Keeping videos in this separate array prevents your Hero/Pillar indices from shifting
+const VIDEOS: string[] = [
+  // "/gm-video1.mp4",
+  // "/gm-video2.mp4",
+];
+
+const ALL_MEDIA = [...ALL_IMAGES, ...VIDEOS];
+const HAS_VIDEOS = ALL_MEDIA.some(isVideo);
+
+// Controls how many items appear in the collapsed Bento Grid (matches your previous 5..20 slice)
+const PREVIEW_START = 5;
+const PREVIEW_COUNT = 15;
 
 export default function GenclikMerkeziPage() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [showAllGrid, setShowAllGrid] = useState(false);
 
-  // Close lightbox
   const closeLightbox = useCallback(() => {
     setLightboxIndex(null);
   }, []);
 
-  // Next image in lightbox
-  const nextImage = useCallback(() => {
+  const nextMedia = useCallback(() => {
     setLightboxIndex((prev) =>
-      prev === null ? null : (prev + 1) % ALL_IMAGES.length
+      prev === null ? null : (prev + 1) % ALL_MEDIA.length
     );
   }, []);
 
-  // Previous image in lightbox
-  const prevImage = useCallback(() => {
+  const prevMedia = useCallback(() => {
     setLightboxIndex((prev) =>
       prev === null
         ? null
-        : (prev - 1 + ALL_IMAGES.length) % ALL_IMAGES.length
+        : (prev - 1 + ALL_MEDIA.length) % ALL_MEDIA.length
     );
   }, []);
 
@@ -52,8 +67,8 @@ export default function GenclikMerkeziPage() {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowRight") nextImage();
-      if (e.key === "ArrowLeft") prevImage();
+      if (e.key === "ArrowRight") nextMedia();
+      if (e.key === "ArrowLeft") prevMedia();
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -63,11 +78,14 @@ export default function GenclikMerkeziPage() {
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "auto";
     };
-  }, [lightboxIndex, closeLightbox, nextImage, prevImage]);
+  }, [lightboxIndex, closeLightbox, nextMedia, prevMedia]);
 
-  // Show 8 featured photos in the Bento grid initially (starting from gm6 so we don't repeat the first 5)
-  // Or show all 39 if the user clicks "Tümünü Gridde Aç"
-  const bentoImages = showAllGrid ? ALL_IMAGES : ALL_IMAGES.slice(5, 20);
+  const previewStart =
+    ALL_MEDIA.length > PREVIEW_START + PREVIEW_COUNT ? PREVIEW_START : 0;
+  const bentoItems = showAllGrid
+    ? ALL_MEDIA
+    : ALL_MEDIA.slice(previewStart, previewStart + PREVIEW_COUNT);
+  const remainingCount = Math.max(0, ALL_MEDIA.length - bentoItems.length);
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950 min-h-screen">
@@ -98,7 +116,7 @@ export default function GenclikMerkeziPage() {
             </div>
 
             <div
-              onClick={() => setLightboxIndex(0)}
+              onClick={() => setLightboxIndex(35)}
               className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-2xl shadow-black/50 border border-slate-700/50 group cursor-pointer"
             >
               <Image
@@ -110,7 +128,9 @@ export default function GenclikMerkeziPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent"></div>
               <div className="absolute bottom-4 right-4 bg-slate-900/80 backdrop-blur-md text-white text-xs px-3 py-2 rounded-xl flex items-center gap-2 border border-slate-700 opacity-90 group-hover:opacity-100 transition-opacity">
                 <Images className="w-4 h-4 text-amber-400" />
-                <span>Hepsi Fotoğrafı İncele</span>
+                <span>
+                  Tümünü İncele ({ALL_MEDIA.length})
+                </span>
               </div>
             </div>
 
@@ -125,7 +145,7 @@ export default function GenclikMerkeziPage() {
           {/* PILLAR 1: Kütüphane ve Ders Çalışma Alanları (Blue Theme) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div
-              onClick={() => setLightboxIndex(1)}
+              onClick={() => setLightboxIndex(18)}
               className="order-2 lg:order-1 relative aspect-[4/3] rounded-3xl overflow-hidden bg-slate-200 dark:bg-slate-800 shadow-xl group cursor-pointer"
             >
               <Image
@@ -182,7 +202,7 @@ export default function GenclikMerkeziPage() {
               </ul>
             </div>
             <div
-              onClick={() => setLightboxIndex(2)}
+              onClick={() => setLightboxIndex(18)}
               className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-slate-200 dark:bg-slate-800 shadow-xl group cursor-pointer"
             >
               <Image
@@ -197,7 +217,7 @@ export default function GenclikMerkeziPage() {
           {/* PILLAR 3: Murad Camii ve Manevi Atmosfer (Emerald Theme) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div
-              onClick={() => setLightboxIndex(3)}
+              onClick={() => setLightboxIndex(16)}
               className="order-2 lg:order-1 relative aspect-[4/3] rounded-3xl overflow-hidden bg-slate-200 dark:bg-slate-800 shadow-xl group cursor-pointer"
             >
               <Image
@@ -247,7 +267,7 @@ export default function GenclikMerkeziPage() {
               </p>
             </div>
             <div
-              onClick={() => setLightboxIndex(4)}
+              onClick={() => setLightboxIndex(31)}
               className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-slate-200 dark:bg-slate-800 shadow-xl group cursor-pointer"
             >
               <Image
@@ -262,25 +282,31 @@ export default function GenclikMerkeziPage() {
         </div>
       </section>
 
-      {/* 3. BENTO PHOTO GALLERY SECTION (Handles all 24 images cleanly) */}
+      {/* 3. BENTO PHOTO & VIDEO GALLERY SECTION */}
       <section className="pb-20 lg:pb-28 container mx-auto px-4 max-w-7xl">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wider mb-3">
               <Images className="w-3.5 h-3.5" />
-              <span>Fotoğraf Galerisi</span>
+              <span>
+                {HAS_VIDEOS ? "Fotoğraf ve Video Galerisi" : "Fotoğraf Galerisi"}
+              </span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white font-serif">
               Merkezimizden ve Camimizden Kareler
             </h2>
           </div>
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowAllGrid(!showAllGrid)}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition-colors"
-            >
-              {showAllGrid ? "Özeti Göster (8)" : "Tümünü Sayfada Aç (39)"}
-            </button>
+            {ALL_MEDIA.length > PREVIEW_COUNT && (
+              <button
+                onClick={() => setShowAllGrid(!showAllGrid)}
+                className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition-colors"
+              >
+                {showAllGrid
+                  ? `Özeti Göster (${PREVIEW_COUNT})`
+                  : `Tümünü Sayfada Aç (${ALL_MEDIA.length})`}
+              </button>
+            )}
             <button
               onClick={() => setLightboxIndex(0)}
               className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white hover:bg-slate-800 dark:hover:bg-slate-700 text-sm font-medium transition-colors flex items-center gap-2"
@@ -293,12 +319,13 @@ export default function GenclikMerkeziPage() {
 
         {/* Responsive Bento Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[200px] md:auto-rows-[240px]">
-          {bentoImages.map((src, idx) => {
-            // Calculate actual index in ALL_IMAGES for the Lightbox
-            const actualIndex = showAllGrid ? idx : idx + 5;
-            const isLastPreviewTile = !showAllGrid && idx === 7;
+          {bentoItems.map((src, idx) => {
+            const actualIndex = showAllGrid ? idx : idx + previewStart;
+            const isLastPreviewTile =
+              !showAllGrid &&
+              idx === bentoItems.length - 1 &&
+              remainingCount > 0;
 
-            // Make the 1st and 6th items span 2x2 on desktop for a dynamic Bento feel
             const spanClasses =
               !showAllGrid && (idx === 0 || idx === 5)
                 ? "col-span-2 row-span-2"
@@ -306,28 +333,53 @@ export default function GenclikMerkeziPage() {
 
             return (
               <div
-                key={src}
+                key={`${src}-${actualIndex}`}
                 onClick={() => setLightboxIndex(actualIndex)}
                 className={`relative rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800 group cursor-pointer shadow-md ${spanClasses}`}
               >
-                <Image
-                  src={src}
-                  alt={`Gençlik Merkezi ve Murad Camii Görsel ${actualIndex + 1}`}
-                  fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                  <Maximize2 className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md" />
-                </div>
+                {isVideo(src) ? (
+                  <>
+                    <video
+                      src={`${src}#t=0.1`}
+                      muted
+                      playsInline
+                      preload="metadata"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-sm text-amber-400 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-slate-700/60">
+                      <Film className="w-3.5 h-3.5" />
+                      <span>Video</span>
+                    </div>
+                    {!isLastPreviewTile && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
+                        <div className="w-12 h-12 rounded-full bg-amber-500/90 text-slate-950 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                          <Play className="w-5 h-5 fill-current ml-0.5" />
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Image
+                      src={src}
+                      alt={`Gençlik Merkezi ve Murad Camii Görsel ${actualIndex + 1}`}
+                      fill
+                      className="object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
+                      <Maximize2 className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md" />
+                    </div>
+                  </>
+                )}
 
-                {/* "+16 Fotoğrafı Gör" Overlay on the 8th tile */}
+                {/* "+X" Overlay on the final preview tile */}
                 {isLastPreviewTile && (
                   <div className="absolute inset-0 bg-slate-900/75 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4 text-center transition-colors group-hover:bg-slate-900/85">
                     <span className="text-3xl font-bold text-amber-400 mb-1">
-                      +31
+                      +{remainingCount}
                     </span>
                     <span className="text-sm font-medium text-slate-200">
-                      Tüm Fotoğrafları Gör
+                      {HAS_VIDEOS ? "Tüm Medyayı Gör" : "Tüm Fotoğrafları Gör"}
                     </span>
                   </div>
                 )}
@@ -381,7 +433,7 @@ export default function GenclikMerkeziPage() {
         </div>
       </section>
 
-      {/* 5. FULLSCREEN LIGHTBOX MODAL FOR ALL 24 IMAGES */}
+      {/* 5. FULLSCREEN LIGHTBOX MODAL */}
       {lightboxIndex !== null && (
         <div className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col justify-between p-4 md:p-6">
           {/* Top Bar */}
@@ -390,7 +442,7 @@ export default function GenclikMerkeziPage() {
               <span className="text-amber-400 font-bold">
                 {lightboxIndex + 1}
               </span>{" "}
-              / {ALL_IMAGES.length} — Gençlik Merkezi ve Murad Camii
+              / {ALL_MEDIA.length} — Gençlik Merkezi ve Murad Camii
             </div>
             <button
               onClick={closeLightbox}
@@ -401,27 +453,38 @@ export default function GenclikMerkeziPage() {
             </button>
           </div>
 
-          {/* Main Image & Prev/Next Controls */}
+          {/* Main Viewer & Prev/Next Controls */}
           <div className="relative flex-1 flex items-center justify-center my-4 max-w-6xl mx-auto w-full overflow-hidden">
             <button
-              onClick={prevImage}
+              onClick={prevMedia}
               className="absolute left-2 md:left-4 z-10 p-3 rounded-full bg-slate-900/80 hover:bg-amber-500 hover:text-slate-950 text-white border border-slate-700 transition-colors shadow-lg"
               aria-label="Önceki"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
 
-            <div className="relative w-full h-full max-h-[70vh]">
-              <Image
-                src={ALL_IMAGES[lightboxIndex]}
-                alt={`Görsel ${lightboxIndex + 1}`}
-                fill
-                className="object-contain"
-              />
+            <div className="relative w-full h-full max-h-[70vh] flex items-center justify-center">
+              {isVideo(ALL_MEDIA[lightboxIndex]) ? (
+                <video
+                  key={ALL_MEDIA[lightboxIndex]}
+                  src={ALL_MEDIA[lightboxIndex]}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-w-full max-h-[70vh] rounded-xl shadow-2xl outline-none"
+                />
+              ) : (
+                <Image
+                  src={ALL_MEDIA[lightboxIndex]}
+                  alt={`Gençlik Merkezi ve Murad Camii Görsel ${lightboxIndex + 1}`}
+                  fill
+                  className="object-contain"
+                />
+              )}
             </div>
 
             <button
-              onClick={nextImage}
+              onClick={nextMedia}
               className="absolute right-2 md:right-4 z-10 p-3 rounded-full bg-slate-900/80 hover:bg-amber-500 hover:text-slate-950 text-white border border-slate-700 transition-colors shadow-lg"
               aria-label="Sonraki"
             >
@@ -432,9 +495,9 @@ export default function GenclikMerkeziPage() {
           {/* Bottom Thumbnail Strip */}
           <div className="max-w-5xl mx-auto w-full overflow-x-auto pb-2">
             <div className="flex items-center gap-2 min-w-max px-2">
-              {ALL_IMAGES.map((thumb, idx) => (
+              {ALL_MEDIA.map((thumb, idx) => (
                 <button
-                  key={thumb}
+                  key={`${thumb}-${idx}`}
                   onClick={() => setLightboxIndex(idx)}
                   className={`relative w-16 h-12 rounded-lg overflow-hidden border-2 transition-all shrink-0 ${
                     lightboxIndex === idx
@@ -442,12 +505,18 @@ export default function GenclikMerkeziPage() {
                       : "border-transparent opacity-50 hover:opacity-80"
                   }`}
                 >
-                  <Image
-                    src={thumb}
-                    alt={`Küçük Görsel ${idx + 1}`}
-                    fill
-                    className="object-cover"
-                  />
+                  {isVideo(thumb) ? (
+                    <div className="w-full h-full bg-slate-800 flex items-center justify-center text-amber-400">
+                      <Play className="w-4 h-4 fill-current" />
+                    </div>
+                  ) : (
+                    <Image
+                      src={thumb}
+                      alt={`Küçük Görsel ${idx + 1}`}
+                      fill
+                      className="object-cover"
+                    />
+                  )}
                 </button>
               ))}
             </div>
