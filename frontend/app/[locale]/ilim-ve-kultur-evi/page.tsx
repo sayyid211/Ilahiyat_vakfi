@@ -29,7 +29,11 @@ const ALL_IMAGES = [
   "/du3n.jpeg",
   "/du4.jpeg",
   "/du5.jpeg",
-  ...Array.from({ length: 34 }, (_, i) => `/du${i + 6}.jpeg`),
+  "/du10.mp4",
+  "/du11.mp4",
+  "/du12.mp4",
+  "/du13.mp4",
+  ...Array.from({ length: 13 }, (_, i) => `/du${i + 6}.jpeg`),
 ];
 
 export default function DarulUlumPage() {
