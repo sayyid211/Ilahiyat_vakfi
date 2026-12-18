@@ -35,8 +35,8 @@ const ALL_IMAGES = [
   "/du13.mp4",
   "/du14.jpeg",
   "/du15.jpeg",
-  "du16.jpeg",
-  "du17.jpeg",
+  "/du16.jpeg",
+  "/du17.jpeg",
   ...Array.from({ length: 4 }, (_, i) => `/du${i + 6}.jpeg`),
 ];
 
